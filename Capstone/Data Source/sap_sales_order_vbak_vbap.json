@@ -1,0 +1,23 @@
+{
+  "VBAK": {
+    "VBELN": "49000199",
+    "VKORG": "1000",
+    "VTWEG": "10",
+    "SPART": "01",
+    "KUNNR": "100034",
+    "BSTNK": "PO-2025-00173",
+    "AUDAT": "2025-11-20",
+    "WAERK": "INR"
+  },
+  "VBAP": [
+    {
+      "VBELN": "49000199",
+      "POSNR": "10",
+      "MATNR": "SKU-RTX-500",
+      "MAKTX": "Wireless Router XT-500",
+      "KWMENG": 10,
+      "MEINS": "EA",
+      "EDATU": "2025-11-25"
+    }
+  ]
+}

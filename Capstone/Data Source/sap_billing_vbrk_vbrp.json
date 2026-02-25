@@ -1,0 +1,18 @@
+{
+  "VBRK": {
+    "VBELN": "90004567",
+    "FKDAT": "2025-11-26",
+    "KUNNR": "100034",
+    "WAERK": "INR"
+  },
+  "VBRP": [
+    {
+      "VBELN": "90004567",
+      "POSNR": "10",
+      "MATNR": "SKU-RTX-500",
+      "FKIMG": 10,
+      "MEINS": "EA",
+      "NETWR": 45990.0
+    }
+  ]
+}

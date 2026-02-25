@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evidence Collector Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding-top: 2rem; background-color: #f8f9fa; }
+        .container { max-width: 1200px; }
+        .card { margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .card-header { font-weight: bold; background-color: #0d6efd; color: white; }
+        pre { background-color: #f1f1f1; padding: 10px; border-radius: 5px; max-height: 500px; overflow-y: auto; }
+        #loader { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4 text-center">Order-to-Cash Agentic AI: Evidence Collector</h1>
+        
+        <div class="row">
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header">Complaint Input</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="fileInput" class="form-label">Load from File</label>
+                            <input class="form-control" type="file" id="fileInput" accept=".json">
+                        </div>
+                        <p class="text-muted">Modify the input below if needed and click "Collect Evidence".</p>
+                        <textarea id="complaintInput" class="form-control" rows="15">{{ default_input }}</textarea>
+                        <div class="d-grid gap-2 mt-3">
+                            <!-- Button moved to bottom -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Customer Profile Input</div>
+                    <div class="card-body">
+                         <div class="mb-3">
+                            <label for="profileFileInput" class="form-label">Load from File</label>
+                            <input class="form-control" type="file" id="profileFileInput" accept=".json">
+                        </div>
+                        <p class="text-muted">Modify the customer profile below if needed.</p>
+                        <textarea id="profileInput" class="form-control" rows="10">{{ default_profile }}</textarea>
+                        <div class="d-grid gap-2 mt-3">
+                            <button id="runBtn" class="btn btn-primary">Collect Evidence</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header">Agent Output</div>
+                    <div class="card-body">
+                        <div id="loader" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Agent is gathering evidence from SAP and Warehouse systems...</p>
+                        </div>
+                        <div id="outputArea">
+                            <div class="alert alert-info">
+                                Agent output will appear here via AutoGen...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <script>
+        function handleFileUpload(inputId, textareaId) {
+            const el = document.getElementById(inputId);
+            if(el) {
+                el.addEventListener('change', function(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            try {
+                                const json = JSON.parse(e.target.result);
+                                document.getElementById(textareaId).value = JSON.stringify(json, null, 2);
+                            } catch (error) {
+                                document.getElementById(textareaId).value = e.target.result;
+                            }
+                        };
+                        reader.readAsText(file);
+                    }
+                });
+            }
+        }
+
+        handleFileUpload('fileInput', 'complaintInput');
+        handleFileUpload('profileFileInput', 'profileInput');
+
+        document.getElementById('runBtn').addEventListener('click', async () => {
+            const complaintData = document.getElementById('complaintInput').value;
+            const profileData = document.getElementById('profileInput').value;
+            const outputArea = document.getElementById('outputArea');
+            const loader = document.getElementById('loader');
+            
+            try {
+                // Validate JSON
+                const jsonComplaint = JSON.parse(complaintData);
+                const jsonProfile = JSON.parse(profileData);
+                
+                outputArea.style.display = 'none';
+                loader.style.display = 'block';
+                
+                const response = await fetch('/run_agent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        complaint: jsonComplaint,
+                        customer_profile: jsonProfile
+                    })
+                });
+                
+                const data = await response.json();
+                
+                loader.style.display = 'none';
+                outputArea.style.display = 'block';
+                
+                if (data.status === 'success') {
+                    // Try to format the result if it's JSON
+                    let displayContent = data.result;
+                    // Check if result contains markdown json block
+                    const jsonMatch = displayContent.match(/```json\n([\s\S]*?)\n```/);
+                    if (jsonMatch) {
+                        try {
+                             const parse = JSON.parse(jsonMatch[1]);
+                             displayContent = JSON.stringify(parse, null, 2);
+                        } catch(e) {}
+                    }
+                    
+                    outputArea.innerHTML = `<pre>${displayContent}</pre>`;
+                } else {
+                    outputArea.innerHTML = `<div class="alert alert-danger">Error: ${data.message}</div>`;
+                }
+                
+            } catch (e) {
+                loader.style.display = 'none';
+                outputArea.style.display = 'block';
+                alert('Invalid JSON in input');
+            }
+        });
+    </script>
+</body>
+</html>

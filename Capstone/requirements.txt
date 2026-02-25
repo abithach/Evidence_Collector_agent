@@ -1,0 +1,5 @@
+pyautogen
+flask
+pandas
+openai
+python-dotenv

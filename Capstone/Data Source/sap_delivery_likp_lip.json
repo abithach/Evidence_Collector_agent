@@ -1,0 +1,17 @@
+{
+  "LIKP": {
+    "VBELN": "80001234",
+    "KUNNR": "100034",
+    "LFDAT": "2025-11-25",
+    "STATUS": "IN_TRANSIT"
+  },
+  "LIPS": [
+    {
+      "VBELN": "80001234",
+      "POSNR": "10",
+      "MATNR": "SKU-RTX-500",
+      "LFIMG": 10,
+      "MEINS": "EA"
+    }
+  ]
+}

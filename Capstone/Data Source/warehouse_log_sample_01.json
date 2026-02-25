@@ -1,0 +1,20 @@
+{
+  "delivery": "80001234",
+  "events": [
+    {
+      "timestamp": "2025-11-24T09:00:00",
+      "event": "PICKING_COMPLETE",
+      "location": "WH-BLR-01"
+    },
+    {
+      "timestamp": "2025-11-24T15:00:00",
+      "event": "PACKED",
+      "location": "WH-BLR-01"
+    },
+    {
+      "timestamp": "2025-11-25T10:30:00",
+      "event": "DISPATCHED",
+      "location": "BLR HUB"
+    }
+  ]
+}
